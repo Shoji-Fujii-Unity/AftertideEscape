@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#142329" />
+  <link rel="icon" href="data:," />
+  <title>AFTERTIDE — 廃墟リゾートからの脱出</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="game-root">
+    <canvas id="scene-canvas"></canvas>
+    <div id="vignette" aria-hidden="true"></div>
+    <div id="scene-fade" aria-hidden="true"></div>
+    <div id="click-fx" aria-hidden="true"></div>
+    <div id="loc-banner" class="hidden" aria-hidden="true">
+      <span class="loc-banner-eyebrow">AFTERTIDE RESORT</span>
+      <strong id="loc-banner-text">BEACH</strong>
+    </div>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-top">
+        <div class="hud-left">
+          <button id="btn-hint" class="icon-btn" aria-label="ヒント" title="ヒント">?</button>
+          <span id="loc-label" class="location-chip">LOCATION</span>
+        </div>
+        <div class="hud-right">
+          <span class="time-chip" id="hud-time">00:00</span>
+          <span class="hint-chip" title="Hints used">H: <b id="hint-count">0</b></span>
+          <button id="btn-sound-quick" class="icon-btn" aria-label="効果音" title="効果音">🔊</button>
+          <button id="btn-music-quick" class="icon-btn" aria-label="音楽" title="音楽">♪</button>
+          <button id="btn-pause" class="icon-btn" aria-label="ポーズ" title="ポーズ">❚❚</button>
+        </div>
+      </div>
+      <div id="hover-tip" class="hidden"></div>
+      <div id="inventory">
+        <div class="inv-head">
+          <div class="inv-head-left">
+            <span class="inv-label" data-i18n="inventory">INVENTORY</span>
+            <span id="inv-selected-badge" class="hidden"></span>
+          </div>
+          <span class="inv-tip" data-i18n="invTip">Tap an item, then tap an object.</span>
+        </div>
+        <div id="inv-slots"></div>
+      </div>
+    </div>
+
+    <!-- TITLE -->
+    <section id="screen-title" class="screen center">
+      <div class="panel title-panel">
+        <div class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 88 58" width="76" height="50" fill="none">
+            <defs>
+              <linearGradient id="sunG" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f4d292"/>
+                <stop offset="100%" stop-color="#d48852"/>
+              </linearGradient>
+              <linearGradient id="waveG" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#62bcb6"/>
+                <stop offset="50%" stop-color="#9be4dc"/>
+                <stop offset="100%" stop-color="#4e9cb0"/>
+              </linearGradient>
+            </defs>
+            <circle cx="44" cy="28" r="16" fill="url(#sunG)" opacity="0.92"/>
+            <line x1="16" y1="30" x2="72" y2="30" stroke="#e4c280" stroke-width="1.4" opacity="0.7"/>
+            <path d="M8 38 Q20 27 32 36 T56 36 T80 34" stroke="url(#waveG)" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M14 47 Q28 38 44 45 T74 44" stroke="#7fd0c8" stroke-width="2.4" stroke-linecap="round" opacity="0.78"/>
+            <path d="M26 54 Q44 49 62 54" stroke="#d4b272" stroke-width="1.6" stroke-linecap="round" opacity="0.65"/>
+          </svg>
+        </div>
+        <div class="title-eyebrow">SEASIDE RESORT ESCAPE</div>
+        <h1 data-i18n="appTitle">AFTERTIDE</h1>
+        <p class="tagline" data-i18n="tagline"></p>
+        <div class="btn-col">
+          <button id="btn-continue" class="primary hidden" data-i18n="continue">CONTINUE</button>
+          <button id="btn-play" class="primary" data-i18n="play">PLAY</button>
+          <button id="btn-howto" data-i18n="howTo">HOW TO PLAY</button>
+          <button id="btn-settings" data-i18n="settings">SETTINGS</button>
+        </div>
+        <div class="title-foot">
+          <span id="title-best"></span>
+          <span class="foot-sep">·</span>
+          <button id="btn-lang-cycle" class="link-btn">日本語</button>
+          <span class="foot-sep">·</span>
+          <button id="btn-sound-cycle" class="link-btn">♪ ON</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW TO PLAY -->
+    <section id="screen-howto" class="screen hidden">
+      <div class="panel wide">
+        <div class="panel-head">
+          <h2 data-i18n="howTo">HOW TO PLAY</h2>
+          <button class="back-btn" data-back="screen-title" data-i18n="back">BACK</button>
+        </div>
+        <p class="goal-line" data-i18n="goalLine"></p>
+        <div class="howto-grid">
+          <div class="howto-card"><h3 data-i18n="howtoPc">PC</h3><p data-i18n="howtoMouse"></p></div>
+          <div class="howto-card"><h3 data-i18n="howtoMobile">MOBILE</h3><p data-i18n="howtoTouch"></p></div>
+          <div class="howto-card"><h3 data-i18n="howtoItems">ITEMS</h3><p data-i18n="howtoInventory"></p></div>
+        </div>
+        <p class="note" data-i18n="rotateTip"></p>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="screen-settings" class="screen hidden">
+      <div class="panel wide">
+        <div class="panel-head">
+          <h2 data-i18n="settings">SETTINGS</h2>
+          <button class="back-btn" data-back="screen-title" data-i18n="back">BACK</button>
+        </div>
+        <div class="settings-grid">
+          <div class="setting-row">
+            <label data-i18n="language">LANGUAGE</label>
+            <div class="chip-row" id="lang-buttons">
+              <button data-lang="ja">日本語</button>
+              <button data-lang="en">English</button>
+              <button data-lang="zh">中文</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <label data-i18n="sound">SOUND FX</label>
+            <div class="chip-row">
+              <button id="btn-sound">ON</button>
+              <input id="vol-sfx" class="vol-slider" type="range" min="0" max="100" value="78" aria-label="SFX volume" />
+            </div>
+          </div>
+          <div class="setting-row">
+            <label data-i18n="music">MUSIC</label>
+            <div class="chip-row">
+              <button id="btn-music">ON</button>
+              <input id="vol-music" class="vol-slider" type="range" min="0" max="100" value="65" aria-label="Music volume" />
+            </div>
+          </div>
+          <div class="setting-row">
+            <label data-i18n="resetData">DELETE SAVE DATA</label>
+            <div class="chip-row">
+              <button id="btn-reset" class="danger" data-i18n="resetData">DELETE SAVE DATA</button>
+              <span id="reset-confirm" class="hidden">
+                <span data-i18n="resetConfirm">Delete all progress?</span>
+                <button id="btn-reset-yes" class="danger" data-i18n="yes">YES</button>
+                <button id="btn-reset-no" data-i18n="no">NO</button>
+              </span>
+            </div>
+          </div>
+        </div>
+        <p class="note" data-i18n="credits"></p>
+      </div>
+    </section>
+
+    <!-- PAUSE -->
+    <section id="screen-pause" class="screen center hidden">
+      <div class="panel small">
+        <h2 data-i18n="paused">PAUSED</h2>
+        <div class="btn-col">
+          <button id="btn-resume" class="primary" data-i18n="resume">RESUME</button>
+          <button id="btn-restart" data-i18n="winPlayAgain">RESTART</button>
+          <button id="btn-quit" data-i18n="quit">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULT -->
+    <section id="screen-result" class="screen center hidden">
+      <div class="panel small result-panel">
+        <div class="result-crest" aria-hidden="true">✦</div>
+        <h2 data-i18n="winTitle">ESCAPED!</h2>
+        <p class="goal-line" data-i18n="winBody"></p>
+        <div class="result-grid">
+          <span data-i18n="winTime">TIME</span><b id="result-time">00:00</b>
+          <span data-i18n="winBest">BEST TIME</span><b id="result-best">--:--</b>
+        </div>
+        <div id="result-newrecord" class="hidden" data-i18n="winNewRecord">NEW RECORD!</div>
+        <div class="btn-col">
+          <button id="btn-again" class="primary" data-i18n="winPlayAgain">PLAY AGAIN</button>
+          <button id="btn-result-menu" data-i18n="winMenu">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODALS -->
+    <div id="overlay" class="hidden">
+      <section id="modal-note" class="modal modal-paper hidden">
+        <div class="paper-stamp">AFTERTIDE RESORT</div>
+        <h2 id="note-title-text" data-i18n="noteTitle">A note</h2>
+        <p id="note-body-text" class="modal-body"></p>
+        <button class="modal-close" data-close>OK</button>
+      </section>
+
+      <section id="modal-keypad" class="modal modal-keypad-shell hidden">
+        <div class="keypad-header">
+          <h2 id="keypad-title-text" data-i18n="keypadTitle">Keypad</h2>
+          <span id="keypad-led" class="keypad-led" aria-hidden="true"></span>
+        </div>
+        <div id="keypad-display">_ _ _ _</div>
+        <div id="keypad-keys">
+          <button data-digit="1">1</button><button data-digit="2">2</button><button data-digit="3">3</button>
+          <button data-digit="4">4</button><button data-digit="5">5</button><button data-digit="6">6</button>
+          <button data-digit="7">7</button><button data-digit="8">8</button><button data-digit="9">9</button>
+          <button data-digit="clear" class="key-fn" data-i18n="keypadClear">CLEAR</button>
+          <button data-digit="0">0</button>
+          <button data-digit="back" class="key-fn" data-i18n="keypadBack">×</button>
+        </div>
+        <div class="keypad-actions">
+          <button id="keypad-enter" class="primary" data-i18n="keypadEnter">ENTER</button>
+          <button class="modal-close" data-close>✕</button>
+        </div>
+      </section>
+
+      <section id="modal-bottles" class="modal modal-bottles-shell hidden">
+        <h2 data-i18n="bottlesTitle">Bottle Shelf</h2>
+        <p class="modal-body" data-i18n="bottlesBody"></p>
+        <div id="bottle-slots"></div>
+        <div class="bottle-row">
+          <button class="bottle-btn b-red" data-bottle="red">
+            <svg viewBox="0 0 32 52" width="24" height="40" aria-hidden="true"><path d="M13 3h6v9l5 9v26a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3V21l5-9V3z" fill="currentColor"/><rect x="12" y="1" width="8" height="4" rx="1" fill="#d8b67c"/><path d="M12 24v20" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-linecap="round"/></svg>
+            <span data-i18n="bottleRed">RED</span>
+          </button>
+          <button class="bottle-btn b-gold" data-bottle="gold">
+            <svg viewBox="0 0 32 52" width="24" height="40" aria-hidden="true"><path d="M13 3h6v9l5 9v26a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3V21l5-9V3z" fill="currentColor"/><rect x="12" y="1" width="8" height="4" rx="1" fill="#d8b67c"/><path d="M12 24v20" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-linecap="round"/></svg>
+            <span data-i18n="bottleGold">GOLD</span>
+          </button>
+          <button class="bottle-btn b-blue" data-bottle="blue">
+            <svg viewBox="0 0 32 52" width="24" height="40" aria-hidden="true"><path d="M13 3h6v9l5 9v26a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3V21l5-9V3z" fill="currentColor"/><rect x="12" y="1" width="8" height="4" rx="1" fill="#d8b67c"/><path d="M12 24v20" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-linecap="round"/></svg>
+            <span data-i18n="bottleBlue">BLUE</span>
+          </button>
+        </div>
+        <button class="modal-close" data-close data-i18n="close">CLOSE</button>
+      </section>
+
+      <section id="modal-fuses" class="modal modal-fuses-shell hidden">
+        <div class="breaker-badge" data-i18n="breakerLabel">MAIN BREAKER · 240V</div>
+        <h2 data-i18n="fuseTitle">Fuse Box</h2>
+        <p class="modal-body" data-i18n="fuseBody"></p>
+        <div class="fuse-row">
+          <button id="fuse-red" class="fuse-slot-btn fuse-r" data-fuse="red"></button>
+          <button id="fuse-blue" class="fuse-slot-btn fuse-b" data-fuse="blue"></button>
+          <button id="fuse-yellow" class="fuse-slot-btn fuse-y" data-fuse="yellow"></button>
+        </div>
+        <button class="modal-close" data-close data-i18n="close">CLOSE</button>
+      </section>
+
+      <section id="modal-hint" class="modal modal-hint-shell hidden">
+        <h2 data-i18n="hintTitle">HINT</h2>
+        <p id="hint-text" class="modal-body"></p>
+        <button class="modal-close" data-close>OK</button>
+      </section>
+    </div>
+
+    <!-- ROTATE HINT -->
+    <div id="rotate-hint" class="hidden">
+      <div class="rotate-icon"><span>▭</span></div>
+      <h2 data-i18n="rotateTitle">ROTATE YOUR DEVICE</h2>
+      <p data-i18n="rotateBody">Play in landscape.</p>
+    </div>
+
+    <div id="toast" class="hidden"></div>
+  </div>
+
+  <script src="lib/three.min.js"></script>
+  <script src="js/textures.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/save.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/scenes.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
