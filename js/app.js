@@ -35,6 +35,19 @@
     return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
   }
 
+  function updateSceneViewport(forceResize) {
+    var root = $('game-root'), hud = $('hud'), inventory = $('inventory');
+    if (!root || !hud || !inventory) return;
+    var bottom = hud.classList.contains('hidden') ? 0 :
+      Math.ceil(root.getBoundingClientRect().bottom - inventory.getBoundingClientRect().top + 8);
+    var value = bottom + 'px';
+    if (root.style.getPropertyValue('--inventory-space') !== value) {
+      root.style.setProperty('--inventory-space', value);
+      forceResize = true;
+    }
+    if (forceResize && window.Game3D && Game3D.ready) Game3D.resize();
+  }
+
   function show(id) {
     for (var i = 0; i < screens.length; i++) {
       var e = $(screens[i]);
@@ -43,6 +56,7 @@
     current = id;
     var hud = $('hud');
     if (hud) hud.classList.toggle('hidden', id !== null);
+    updateSceneViewport();
     if (id === null) { Game.setModalOpen(false); }
   }
 
@@ -164,6 +178,7 @@
       empty.textContent = I18N.t('invTip');
       slots.appendChild(empty);
     }
+    updateSceneViewport();
   }
 
   function updateHud() {
@@ -248,9 +263,10 @@
     e.classList.remove('hidden');
     e.classList.add('show');
     clearTimeout(toast._t);
+    clearTimeout(toast._hide);
     toast._t = setTimeout(function () {
       e.classList.remove('show');
-      setTimeout(function () { e.classList.add('hidden'); }, 250);
+      toast._hide = setTimeout(function () { e.classList.add('hidden'); }, 250);
     }, 2500);
   }
 
@@ -453,7 +469,7 @@
     });
 
     window.addEventListener('resize', function () {
-      if (window.Game3D) Game3D.resize();
+      updateSceneViewport(true);
       checkOrientation();
     });
     document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
